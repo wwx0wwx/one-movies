@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-URL="${EMBY_URL:-http://127.0.0.1:8096}"
+URL="${ONEMOVIES_URL:-${EMBY_URL:-http://127.0.0.1:8096}}"
 INFO="$(curl -fsS --max-time 10 "$URL/System/Info")"
 
 python3 - "$INFO" <<'PY'

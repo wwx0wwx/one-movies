@@ -1,15 +1,21 @@
-# Emby Premiere 独立补丁包（4.10.3.0）
+# OneMovies Premiere 独立补丁包（4.10.3.0）
 
-这是给 **已安装的 Emby Server 4.10.3.0** 使用的独立补丁包，不包含 Emby 安装程序。
+这是给 **已安装的 OneMovies Server 4.10.3.0** 使用的独立补丁包，不包含安装程序。
+OneMovies 的内部程序仍基于 Emby Server 4.10.3.0，因此补丁目标是：
+
+```text
+/opt/onemovies/system/Emby.Server.Implementations.dll
+```
+
 如果你需要直接安装的完整版本，请下载同 Release 中的：
 
 ```text
-emby-server_4.10.3.0+premiere1_amd64.deb
+onemovies-server_4.10.3.0+premiere1_amd64.deb
 ```
 
 ## 补丁做了什么
 
-修改 `/opt/emby-server/system/Emby.Server.Implementations.dll` 中的 IL 返回常量：
+修改 `Emby.Server.Implementations.dll` 中的 IL 返回常量：
 
 - `get_HardwareAccelerationRequiresPremiere`：`true` → `false`
 - `get_registered`：缓存记录标记为已注册
@@ -19,7 +25,7 @@ emby-server_4.10.3.0+premiere1_amd64.deb
 
 ## 使用
 
-需要 root 权限，并且系统已安装 Emby Server 4.10.3.0。
+需要 root 权限，并且系统已安装 OneMovies Server 4.10.3.0。
 
 ```bash
 chmod +x apply-patch.sh verify.sh rollback.sh
@@ -28,11 +34,11 @@ sudo ./apply-patch.sh
 
 脚本会自动：
 
-1. 找到 `/opt/emby-server/system/Emby.Server.Implementations.dll`
+1. 找到 `/opt/onemovies/system/Emby.Server.Implementations.dll`
 2. 检查/安装 Python 依赖 `dnfile`
 3. 打补丁并生成 `.orig` 备份
 4. 运行只读检查
-5. 重启 `emby-server`
+5. 重启 `onemovies` 服务
 
 也可以手动指定 DLL：
 
@@ -74,11 +80,11 @@ Emby.Server.Implementations.dll.orig
 
 ## 升级注意
 
-Emby 升级会覆盖 DLL。升级后重新执行 `sudo ./apply-patch.sh` 即可。
+OneMovies/Emby 升级会覆盖 DLL。升级后重新执行 `sudo ./apply-patch.sh` 即可。
 
 ## 边界
 
 - 解锁的是本地 Premiere 判定。
 - Emby Connect 云同步、官方 iOS/tvOS 客户端自带校验不保证生效。
 - 硬件转码仍需要对应显卡和驱动；无显卡只能软编。
-- 本包在 Linux x86_64、Emby 4.10.3.0 上实测通过。
+- 本包在 Linux x86_64、OneMovies 4.10.3.0 上实测通过。

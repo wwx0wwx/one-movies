@@ -1,15 +1,25 @@
 # Release Notes
 
-## Emby Server 4.10.3.0 + Premiere patch
+## OneMovies Server 4.10.3.0
 
-Tag: `v4.10.3.0-premiere1`
+Tag: `v4.10.3.0-onemovies1`
 
-### 内容
+### 品牌与安装层
 
-- 官方 Emby Server `4.10.3.0` Debian/Ubuntu amd64 安装包。
-- 直接修改 `Emby.Server.Implementations.dll` 的本地 Premiere 补丁。
-- 修复 tiny 方法 `get_registered` 的补丁写法，避免 `/Plugins/SecurityInfo` 触发 CLR `invalid program`。
-- 独立补丁包，可用于已经安装官方 Emby `4.10.3.0` 的 Linux 服务器。
+- 对外品牌改为 OneMovies。
+- Debian 包名：`onemovies-server`。
+- systemd 服务名：`onemovies`。
+- 安装目录：`/opt/onemovies`。
+- 数据目录：`/var/lib/onemovies`。
+- 运行用户：`onemovies`。
+- 配置文件：`/etc/onemovies.conf`。
+- 保留 `bin/emby-server` 兼容软链接。
+
+### 程序层
+
+- 底层仍是 Emby Server `4.10.3.0`。
+- 保留 `Emby.*.dll`、`EmbyServer` 和 `X-Emby-*` API，确保客户端和插件兼容。
+- 已应用本地 Premiere DLL 补丁。
 
 ### 实测结果
 
@@ -20,8 +30,8 @@ Tag: `v4.10.3.0-premiere1`
 
 ### 附件
 
-- `emby-server_4.10.3.0+premiere1_amd64.deb`
-- `emby-premiere-patch-4.10.3.0.tar.gz`
+- `onemovies-server_4.10.3.0+premiere1_amd64.deb`
+- `onemovies-premiere-patch-4.10.3.0.tar.gz`
 - `README.md`
 - `VERIFICATION.md`
 - `RELEASE_NOTES.md`
