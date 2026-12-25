@@ -1,37 +1,30 @@
 # Release Notes
 
-## OneMovies Server 4.10.3.0
+## OneMovies Server 4.10.3.0 — Expanded Compatibility Update
 
-Tag: `v4.10.3.0-onemovies1`
+Tag: `v4.10.3.0-onemovies2`
 
-### 品牌与安装层
+### Changes
 
-- 对外品牌改为 OneMovies。
-- Debian 包名：`onemovies-server`。
-- systemd 服务名：`onemovies`。
-- 安装目录：`/opt/onemovies`。
-- 数据目录：`/var/lib/onemovies`。
-- 运行用户：`onemovies`。
-- 配置文件：`/etc/onemovies.conf`。
-- 保留 `bin/emby-server` 兼容软链接。
+- Expanded update from 3 methods to 7 methods.
+- Added `Emby.Server.MediaEncoding.dll` coverage.
+- Added `Emby.Server.CinemaMode.dll` coverage.
+- Added `.orig` backups for all three modified assemblies.
+- Added a standalone offline update package with bundled Python dependencies.
+- Improved strict verification: method owner, expected body, and final `ret` byte.
 
-### 程序层
+### Verification
 
-- 底层仍是 Emby Server `4.10.3.0`。
-- 保留 `Emby.*.dll`、`EmbyServer` 和 `X-Emby-*` API，确保客户端和插件兼容。
-- 已应用本地 Premiere DLL 补丁。
+- Version: `4.10.3.0`
+- Method coverage: `7/7`
+- Capability flag: `false`
+- Support status: `true`
+- Web: HTTP 200
 
-### 实测结果
+### Assets
 
-- `HardwareAccelerationRequiresPremiere = false`
-- `/Plugins/SecurityInfo` HTTP 200，`IsMBSupporter = true`
-- Web 首页 HTTP 200
-- 服务正常启动
-
-### 附件
-
-- `onemovies-server_4.10.3.0+premiere1_amd64.deb`
-- `onemovies-premiere-patch-4.10.3.0.tar.gz`
+- `onemovies-server_4.10.3.0+onemovies2_amd64.deb`
+- `onemovies-compatibility-update-4.10.3.0.tar.gz`
 - `README.md`
 - `VERIFICATION.md`
 - `RELEASE_NOTES.md`

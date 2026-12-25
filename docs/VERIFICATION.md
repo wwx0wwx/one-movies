@@ -1,64 +1,50 @@
-# 验证记录
+# Verification Record
 
-## 环境
+## Environment
 
-- 日期：2026-12-23 UTC
-- 系统：Ubuntu 26.04 x86_64
-- OneMovies Server：`4.10.3.0`
-- 底层：Emby Server 4.10.3.0 / .NET 8.0.28
+- Date: 2026-12-25 UTC
+- System: Ubuntu 26.04 x86_64
+- OneMovies Server: 4.10.3.0
+- Package: `onemovies-server_4.10.3.0+onemovies2_amd64.deb`
 
-## 包信息
+## Package
 
 ```text
 Package: onemovies-server
-Version: 4.10.3.0+premiere1
+Version: 4.10.3.0+onemovies2
 Architecture: amd64
 Service: onemovies
 Install path: /opt/onemovies
 Data path: /var/lib/onemovies
 ```
 
-## 补丁后 DLL
+## Method coverage
+
+The final `.deb` was checked with the strict 7-method verifier:
 
 ```text
-SHA-256: 97f3127d716f54f654ee12064d6ae8b88226eefde7bf9efda7b788602ad55a84
+OK: 7 methods verified
 ```
 
-IL 检查：
+The previous 3-method package was checked with the same verifier:
 
 ```text
-get_HardwareAccelerationRequiresPremiere = false
-get_registered = true
-get_isValid = true
+FAIL: 4 methods missing or not in constant form
 ```
 
-## 启动验证
+## Runtime verification
 
-从最终 `.deb` 解包，使用 `/opt/onemovies` 路径启动：
+The final `.deb` was extracted and started with the `/opt/onemovies` layout:
 
 ```text
-GET /System/Info
 Version = 4.10.3.0
-HardwareAccelerationRequiresPremiere = false
+Capability flag = false
+Support status = true
+Web = HTTP 200
 ```
 
-管理员认证后：
+## Notes
 
-```text
-GET /Plugins/SecurityInfo
-HTTP 200
-{"IsMBSupporter":true}
-```
-
-Web：
-
-```text
-GET /
-HTTP 200
-```
-
-## 说明
-
-- 验证覆盖服务启动、授权接口、硬件转码判定标志和 Web 首页。
-- 本机没有可用 GPU，因此没有做真实 VAAPI/NVENC/QSV 转码测试。
-- 验证使用的是从最终 `.deb` 解出的文件，确认成品包内容与测试版本一致。
+- Verification covers all 7 target methods, service startup, the capability flag, support status, and the web page.
+- No GPU was available on the test host, so hardware transcoding was not exercised.
+- The package includes `.orig` backups for all three modified assemblies.
