@@ -1,0 +1,16 @@
+services:
+  onemovies:
+    image: onemovies-server:4.10.3.0-onemovies5
+    platform: linux/amd64
+    container_name: onemovies
+    restart: unless-stopped
+    ports:
+      - "8096:8096"
+      - "8920:8920"
+      - "1900:1900/udp"
+      - "7359:7359/udp"
+    volumes:
+      - ./config:/config
+      - ./media:/media:ro
+    # Uncomment for hardware acceleration on hosts that need privileged mode.
+    # privileged: true

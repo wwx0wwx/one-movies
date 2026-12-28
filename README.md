@@ -1,14 +1,17 @@
-# OneMovies Server 4.10.3.0 — Expanded Compatibility Update
+# OneMovies Server 4.10.3.0+onemovies5
 
-OneMovies Server is a self-contained media server distribution based on the official 4.10.3.0 release.
-This release applies the expanded 7-method compatibility update across three runtime assemblies.
+OneMovies Server is a self-contained media server distribution for Debian/Ubuntu x86_64.
+This release is based on the 4.10.3.0 media server core and includes the local compatibility update.
 
 ## Release assets
 
 | File | Purpose | SHA-256 |
 |---|---|---|
-| `onemovies-server_4.10.3.0+onemovies2_amd64.deb` | Complete installable package | `9df49d1c11c3ad823e2a7fdeacc5ac6f1590c5514e1a2654ad58307e121f30a1` |
-| `onemovies-compatibility-update-4.10.3.0.tar.gz` | Standalone update for an installed 4.10.3.0 server | `f1a2515a1dbf40a63ac61d85180f6b4cc11c2d82aa300f09f6895c57fd07c11d` |
+| `onemovies-server_4.10.3.0+onemovies5_amd64.deb` | Complete installable package | `9e2bf0281970177eda1f3a368a4c96c7889e3681044273cfe3bf6adba8da77f1` |
+| `onemovies-server-docker-4.10.3.0-onemovies5-amd64.tar.gz` | Docker image (OCI layout) | `4a462f27d125dda8d538047ee54ff95ea83ddbe6fb5aeab976281d4465bd46b5` |
+| `DOCKER_README.md` | Docker usage guide | see `SHA256SUMS` |
+| `docker-compose.yml` | Docker Compose example | see `SHA256SUMS` |
+| `AI_DEPLOY_PROMPT.md` | Ready-to-use prompt for an AI deployment agent | see `SHA256SUMS` |
 | `README.md` | Usage guide | see `SHA256SUMS` |
 | `VERIFICATION.md` | Verification record | see `SHA256SUMS` |
 | `RELEASE_NOTES.md` | Release notes | see `SHA256SUMS` |
@@ -17,9 +20,10 @@ This release applies the expanded 7-method compatibility update across three run
 ## Install the complete package
 
 ```bash
-sudo apt install ./onemovies-server_4.10.3.0+onemovies2_amd64.deb
+sudo apt install ./onemovies-server_4.10.3.0+onemovies5_amd64.deb
 ```
 
+This version is monotonic over both `4.10.3.0+onemovies2` and `0.1.0`.
 Start the service:
 
 ```bash
@@ -33,6 +37,8 @@ Open:
 http://SERVER_IP:8096
 ```
 
+Create the administrator account in the first-run wizard.
+
 ## Paths and service
 
 | Item | Value |
@@ -43,21 +49,6 @@ http://SERVER_IP:8096
 | Service | `onemovies` |
 | Service user | `onemovies` |
 | Launcher | `/opt/onemovies/bin/onemovies` |
-
-## Expanded update coverage
-
-The update covers 7 methods across 3 assemblies:
-
-- `Emby.Server.Implementations.dll`
-  - `ApplicationHost::get_HardwareAccelerationRequiresPremiere` → `false`
-  - `RegRecord::get_registered` → `true`
-  - `RegRecord::get_isValid` → `true`
-  - `AppStoreRegRecord::get_registered` → `true`
-- `Emby.Server.MediaEncoding.dll`
-  - `ToneMapOptions::get_FeatureRequiresPremiere` → `false`
-- `Emby.Server.CinemaMode.dll`
-  - `Emby.Security.RegRecord::get_registered` → `true`
-  - `Emby.Security.RegRecord::get_isValid` → `true`
 
 ## Verify
 
@@ -74,31 +65,71 @@ Capability flag: false
 Web: 200
 ```
 
-The complete package already includes the expanded update.
+The public API version remains `4.10.3.0` for client and plugin compatibility.
+The local compatibility update is already included in the complete package.
+No external account or network service is required for the capability flag.
+Premiere capabilities are reported locally as unlocked and the Web dashboard no
+longer depends on the neutralized registration service.
 
-## Standalone update
+This release fixes:
 
-Use this when OneMovies Server 4.10.3.0 is already installed:
+- Debian control archives that could fail installation with an `init.d` directory error.
+- Realtime monitoring for libraries created after the server starts.
+- The remaining "Get OneMovies Premiere" prompt on an unlocked server.
+
+## Docker install
+
+The Docker image already includes the local compatibility update. No extra update step is required.
+
+Load the image:
 
 ```bash
-tar -xzf onemovies-compatibility-update-4.10.3.0.tar.gz
-cd onemovies-compatibility-update-4.10.3.0
-chmod +x apply-update.sh verify.sh rollback.sh
-sudo ./apply-update.sh
-bash verify.sh
+docker load -i onemovies-server-docker-4.10.3.0-onemovies5-amd64.tar.gz
 ```
 
-The update package includes its own Python dependencies and works offline.
-
-## Rollback
+Run:
 
 ```bash
-sudo ./rollback.sh
+docker run -d \
+  --name onemovies \
+  --restart unless-stopped \
+  -p 8096:8096 \
+  -p 8920:8920 \
+  -p 1900:1900/udp \
+  -p 7359:7359/udp \
+  -v /path/to/onemovies/config:/config \
+  onemovies-server:4.10.3.0-onemovies5
 ```
+
+Open:
+
+```text
+http://SERVER_IP:8096
+```
+
+For hardware acceleration, add the host graphics devices or run with `--privileged`.
+See `DOCKER_README.md` for details.
+
+## Branding and compatibility
+
+- Product and web UI brand: OneMovies.
+- Logo source: `assets/logo.svg`.
+- Assembly and file names: `OneMovies.*` and `OneMoviesServer`.
+- Legacy compatibility facades: `MediaBrowser.*` and `Emby.*` are kept for third-party plugins.
+- API routes: `/onemovies/` is primary; `/emby/` remains as a legacy alias.
+- API headers: `X-OneMovies-*` is primary; `X-Emby-*` and `X-MediaBrowser-*` remain accepted.
+- Languages: Chinese (`zh-CN`, `zh-TW`, `zh-HK`), English (`en-US`, `en-GB`), Japanese (`ja`).
+- Connect/Premiere/app-store endpoints are intentionally neutralized (`*.invalid`); local accounts and library features do not depend on them.
+
+## Build
+
+Build scripts, control files, and the logo source are included under `build/` and `assets/`.
+See `build/README.md` for the expected layout and build order.
 
 ## Notes
 
 - The package is for Debian/Ubuntu x86_64.
-- Internal runtime component names are kept for compatibility.
-- After a future server or plugin upgrade, rerun `apply-update.sh`.
+- Internal public type names and resource names are kept for plugin compatibility.
+- The web interface and API remain compatible with standard media server clients.
 - Hardware transcoding still requires the appropriate graphics driver on the host.
+- This is an independent distribution; all trademarks belong to their respective owners.
